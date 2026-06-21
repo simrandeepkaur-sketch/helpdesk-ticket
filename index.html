@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prabh Aasra — Raise a Ticket</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css" rel="stylesheet">
+<style>
+:root{--bg:#e8f0fe;--card:#fff;--blue:#2563eb;--blue-d:#1d4ed8;--blue-lt:#dbeafe;--blue-xlt:#eff6ff;--text:#0f172a;--text2:#334155;--mut:#64748b;--mut2:#94a3b8;--border:#e0eaff;--green:#059669;--green-lt:#d1fae5;--green-xlt:#f0fdf9;--amber:#b45309;--amber-lt:#fef3c7;--red:#dc2626;--red-lt:#fee2e2;--pink-lt:#fce7f3;--pink:#9d174d;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+body{background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px}
+.wrap{width:100%;max-width:580px}
+.header{text-align:center;margin-bottom:24px}
+.logo{width:56px;height:56px;border-radius:16px;background:var(--blue);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:26px;margin-bottom:12px}
+.org-name{font-size:20px;font-weight:700;color:var(--text)}
+.org-sub{font-size:13px;color:var(--mut);margin-top:3px}
+.card{background:var(--card);border-radius:var(--r);padding:28px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.04)}
+/* STEPS */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.step-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;transition:all .2s;z-index:1}
+.step-dot.done{background:var(--green);color:#fff}
+.step-dot.active{background:var(--blue);color:#fff}
+.step-dot.wait{background:var(--border);color:var(--mut2)}
+.step-lbl{font-size:11px;font-weight:500;color:var(--mut);text-align:center}
+.step-lbl.active{color:var(--blue);font-weight:600}
+.step-line{position:absolute;top:15px;left:50%;width:100%;height:2px;background:var(--border);z-index:0}
+.step-line.done{background:var(--green)}
+.step:last-child .step-line{display:none}
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+/* TYPE CARDS */
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.type-card{border:2px solid var(--border);border-radius:14px;padding:22px 16px;cursor:pointer;text-align:center;transition:all .15s}
+.type-card:hover{border-color:#93c5fd;background:var(--blue-xlt)}
+.type-card.sel-complaint{border-color:var(--pink);background:var(--pink-lt)}
+.type-card.sel-req{border-color:var(--blue);background:var(--blue-xlt)}
+.type-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px}
+.type-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px}
+.type-desc{font-size:12px;color:var(--mut);line-height:1.5}
+/* FORM */
+.sec-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:5px}
+.sec-sub{font-size:13px;color:var(--mut);margin-bottom:18px;line-height:1.5}
+.fg{margin-bottom:14px}
+label{font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px}
+.req{color:var(--red)}
+input,select,textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;font:inherit;font-size:14px;color:var(--text);outline:none;transition:all .15s;background:var(--card)}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-lt)}
+input[readonly]{background:var(--blue-xlt);color:var(--blue-d);font-weight:600;cursor:default}
+textarea{resize:vertical;min-height:90px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* URGENCY */
+.urg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.urg{border:1.5px solid var(--border);border-radius:11px;padding:11px 13px;cursor:pointer;transition:all .15s}
+.urg:hover{border-color:#93c5fd;background:var(--blue-xlt)}
+.urg.urg-sel{border-color:var(--blue);background:var(--blue-xlt)}
+.urg.urg-emergency{border-color:var(--red);background:var(--red-lt)}
+.urg-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.urg-time{font-size:11.5px;color:var(--mut)}
+/* UNIT HEAD CARD */
+.head-card{background:var(--green-xlt);border:1.5px solid #a7f3d0;border-radius:12px;padding:13px 15px;display:flex;align-items:center;gap:12px;margin-top:6px}
+.head-av{width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.head-info{flex:1}
+.head-name{font-size:14px;font-weight:600;color:var(--text)}
+.head-role{font-size:12px;color:var(--green);display:flex;align-items:center;gap:4px;margin-top:2px}
+.head-auto{font-size:10.5px;font-weight:600;color:var(--green);background:var(--green-lt);padding:3px 9px;border-radius:999px}
+/* BUTTONS */
+.btn-row{display:flex;gap:10px;margin-top:22px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 20px;border-radius:11px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all .15s}
+.btn-pri{background:var(--blue);color:#fff}
+.btn-pri:hover{background:var(--blue-d)}
+.btn-ghost{background:var(--card);border:1.5px solid var(--border);color:var(--text2);flex:0 0 auto;padding:12px 18px}
+.btn-ghost:hover{background:var(--blue-xlt)}
+/* ITEMS TABLE */
+.items-table-wrap{border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.items-table-head{display:grid;grid-template-columns:36px 1fr 80px 80px 100px 40px;gap:0;background:var(--blue-xlt);padding:9px 12px;font-size:11.5px;font-weight:700;color:var(--blue-d);text-transform:uppercase;letter-spacing:.04em}
+.item-row{display:grid;grid-template-columns:36px 1fr 80px 80px 100px 40px;gap:0;padding:8px 12px;border-top:1px solid var(--border);align-items:center}
+.item-row:hover{background:#fafcff}
+.item-sr{font-size:12px;font-weight:700;color:var(--mut2);text-align:center}
+.item-row input,.item-row select{border:1.5px solid var(--border);border-radius:8px;padding:7px 9px;font-size:13px;background:var(--card);color:var(--text);outline:none;width:100%}
+.item-row input:focus,.item-row select:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-lt)}
+.item-row input.optional{background:var(--blue-xlt)}
+.item-del{width:30px;height:30px;border-radius:8px;background:var(--red-lt);color:var(--red);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;margin:0 auto}
+.item-del:hover{background:var(--red);color:#fff}
+.add-item-btn{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1.5px dashed var(--blue-lt);background:var(--blue-xlt);color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;width:100%;justify-content:center;margin-bottom:14px}
+.add-item-btn:hover{background:var(--blue-lt);border-color:var(--blue)}
+.items-note{font-size:12px;color:var(--mut);background:var(--amber-lt);border-radius:8px;padding:8px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+/* REVIEW */
+.review-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.review-row:last-child{border:none}
+.review-k{color:var(--mut);font-weight:500;white-space:nowrap}
+.review-v{color:var(--text);font-weight:600;text-align:right}
+.review-items-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.review-items-table th{background:var(--blue-xlt);padding:7px 10px;text-align:left;font-weight:700;color:var(--blue-d);font-size:11px;text-transform:uppercase}
+.review-items-table td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--text2)}
+.review-items-table tr:last-child td{border:none}
+/* SLACK NOTE */
+.slack-note{background:var(--blue-xlt);border:1px solid var(--blue-lt);border-radius:10px;padding:11px 14px;font-size:12.5px;color:#1e40af;line-height:1.5;margin-top:16px;display:flex;gap:9px;align-items:flex-start}
+.slack-note i{font-size:16px;flex:none;margin-top:1px}
+/* SUCCESS */
+.success{text-align:center;padding:16px 0}
+.success-ico{width:72px;height:72px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:16px}
+.success-title{font-size:20px;font-weight:700;margin-bottom:8px}
+.success-sub{font-size:13.5px;color:var(--mut);line-height:1.6;margin-bottom:18px}
+.ticket-ref{display:inline-block;font-family:'Courier New',monospace;font-size:17px;font-weight:700;color:var(--blue-d);background:var(--blue-xlt);padding:10px 22px;border-radius:11px;margin-bottom:18px}
+.next-card{background:#f8fbff;border:1px solid var(--border);border-radius:12px;padding:16px;text-align:left;margin-bottom:18px}
+.next-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut2);margin-bottom:10px}
+.next-step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);padding:6px 0;border-bottom:1px solid var(--border)}
+.next-step:last-child{border:none}
+.next-step i{color:var(--green);font-size:16px;flex:none}
+/* DEPT INFO BADGE */
+.dept-info{background:var(--amber-lt);border:1px solid #fcd34d;border-radius:9px;padding:9px 13px;font-size:12.5px;color:var(--amber);margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.footer{text-align:center;font-size:12px;color:var(--mut2);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo"><i class="ti ti-building-hospital"></i></div>
+    <div class="org-name">Prabh Aasra</div>
+    <div class="org-sub">Raise a ticket — Seva desk</div>
+  </div>
+
+  <div class="card">
+    <!-- STEP INDICATOR -->
+    <div class="steps" id="steps">
+      <div class="step"><div class="step-line" id="line-1"></div><div class="step-dot active" id="dot-1">1</div><div class="step-lbl active" id="lbl-1">Type</div></div>
+      <div class="step"><div class="step-line" id="line-2"></div><div class="step-dot wait" id="dot-2">2</div><div class="step-lbl" id="lbl-2">Details</div></div>
+      <div class="step"><div class="step-line" id="line-3"></div><div class="step-dot wait" id="dot-3">3</div><div class="step-lbl" id="lbl-3">Department</div></div>
+      <div class="step"><div class="step-dot wait" id="dot-4">4</div><div class="step-lbl" id="lbl-4">Submit</div></div>
+    </div>
+
+    <!-- STEP 1: TYPE -->
+    <div class="panel active" id="panel-1">
+      <div class="sec-title">What do you want to raise?</div>
+      <div class="sec-sub">Choose the type of ticket. Raise a complaint about something not working, or a new requirement for something needed.</div>
+      <div class="type-grid">
+        <div class="type-card" id="type-complaint" onclick="selectType('complaint')">
+          <div class="type-ico" style="background:var(--pink-lt);color:var(--pink)"><i class="ti ti-alert-circle"></i></div>
+          <div class="type-name">Complaint</div>
+          <div class="type-desc">Something is broken, not working, or needs repair</div>
+        </div>
+        <div class="type-card" id="type-requirement" onclick="selectType('requirement')">
+          <div class="type-ico" style="background:var(--blue-lt);color:var(--blue)"><i class="ti ti-clipboard-plus"></i></div>
+          <div class="type-name">New requirement</div>
+          <div class="type-desc">You need a new item, material, or service</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-pri" id="next-1" onclick="goStep(2)" disabled style="flex:1">Continue <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 2: DETAILS -->
+    <div class="panel" id="panel-2">
+      <div class="sec-title" id="step2-title">Tell us the details</div>
+      <div class="sec-sub" id="step2-sub">Describe what you need clearly so the team can act fast.</div>
+
+      <div class="fg"><label>Your name <span class="req">*</span></label><input type="text" id="emp-name" placeholder="Enter your full name"></div>
+      <div class="fg"><label id="summary-lbl">Summary <span class="req">*</span></label><input type="text" id="summary" placeholder="One line summary"></div>
+      <div class="fg"><label>Detailed description <span class="req">*</span></label><textarea id="description" placeholder="Describe in detail…"></textarea></div>
+
+      <!-- ITEMS TABLE — only shown for New Requirement -->
+      <div id="items-section" style="display:none">
+        <label>Items required <span class="req">*</span></label>
+        <div class="items-note"><i class="ti ti-info-circle"></i> Add all items you need. Sr. No. is auto-filled. Approx. price is optional.</div>
+        <div class="items-table-wrap">
+          <div class="items-table-head">
+            <span>Sr.</span><span>Item name</span><span>Qty</span><span>Unit</span><span>Approx price</span><span></span>
+          </div>
+          <div id="items-body"></div>
+        </div>
+        <button class="add-item-btn" onclick="addItemRow()"><i class="ti ti-plus"></i> Add item</button>
+      </div>
+
+      <div class="fg">
+        <label>How urgent is this? <span class="req">*</span></label>
+        <!-- Complaint urgency -->
+        <div id="urg-complaint" class="urg-grid">
+          <div class="urg" id="urg-emergency" onclick="selectUrgency('emergency')"><div class="urg-name" style="color:var(--red)"><i class="ti ti-alert-triangle"></i>Emergency</div><div class="urg-time">Immediate action</div></div>
+          <div class="urg" id="urg-urgent" onclick="selectUrgency('urgent')"><div class="urg-name"><i class="ti ti-bolt"></i>Urgent</div><div class="urg-time">1–4 hours</div></div>
+          <div class="urg" id="urg-24h" onclick="selectUrgency('24h')"><div class="urg-name"><i class="ti ti-clock"></i>Soon</div><div class="urg-time">24 hours</div></div>
+          <div class="urg" id="urg-48h" onclick="selectUrgency('48h')"><div class="urg-name"><i class="ti ti-calendar"></i>2 days</div><div class="urg-time">48 hours</div></div>
+          <div class="urg" id="urg-1week-c" onclick="selectUrgency('1week')" style="grid-column:1/-1"><div class="urg-name"><i class="ti ti-calendar-event"></i>1 week</div><div class="urg-time">Can wait up to 7 days</div></div>
+        </div>
+        <!-- Requirement urgency -->
+        <div id="urg-requirement" style="display:none" class="urg-grid">
+          <div class="urg" id="req-urg-24h" onclick="selectUrgency('24h')"><div class="urg-name"><i class="ti ti-clock"></i>24 hours</div><div class="urg-time">Needed urgently</div></div>
+          <div class="urg" id="req-urg-1week" onclick="selectUrgency('1week')"><div class="urg-name"><i class="ti ti-calendar-event"></i>1 week</div><div class="urg-time">Within a week</div></div>
+          <div class="urg" id="req-urg-1month" onclick="selectUrgency('1month')"><div class="urg-name"><i class="ti ti-calendar-month"></i>1 month</div><div class="urg-time">Within a month</div></div>
+          <div class="urg" id="req-urg-3month" onclick="selectUrgency('3month')"><div class="urg-name"><i class="ti ti-calendar-stats"></i>3 months</div><div class="urg-time">Not immediately urgent</div></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(1)"><i class="ti ti-arrow-left"></i> Back</button>
+        <button class="btn btn-pri" onclick="goStep(3)">Continue <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 3: LOCATION + DEPARTMENT -->
+    <div class="panel" id="panel-3">
+      <div class="sec-title">Where and which department?</div>
+      <div class="sec-sub">Select your location and department. You can only send to your own department. The unit head will be notified automatically.</div>
+
+      <!-- dept restriction notice -->
+      <div class="dept-info"><i class="ti ti-lock"></i> You can only raise a ticket to your own department's unit head.</div>
+
+      <div class="row2">
+        <div class="fg"><label>Branch <span class="req">*</span></label>
+          <select id="branch" onchange="updateBuilding()">
+            <option value="">Select…</option>
+            <option>Padiala</option><option>Hospital</option><option>Jhanjeri</option><option>Raikot</option>
+          </select>
+        </div>
+        <div class="fg"><label>Building <span class="req">*</span></label><select id="building" onchange="updateFloor()"><option value="">Select branch first…</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label>Floor</label><select id="floor" onchange="updateRoom()"><option value="">Select building first…</option></select></div>
+        <div class="fg"><label>Room / Area</label><select id="room"><option value="">Select floor first…</option></select></div>
+      </div>
+
+      <div class="fg">
+        <label>Your department <span class="req">*</span></label>
+        <select id="department" onchange="updateUnitHead()">
+          <option value="">Select your department…</option>
+          <option>Civil</option><option>IT</option><option>Electrical</option>
+          <option>Plumbing</option><option>Housekeeping</option><option>Record</option><option>General</option>
+        </select>
+        <div id="head-card" style="display:none" class="head-card">
+          <div class="head-av" id="head-av">—</div>
+          <div class="head-info">
+            <div class="head-name" id="head-name">—</div>
+            <div class="head-role" id="head-role"><i class="ti ti-user-check" style="font-size:13px"></i> Unit head</div>
+          </div>
+          <span class="head-auto">Auto-selected</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(2)"><i class="ti ti-arrow-left"></i> Back</button>
+        <button class="btn btn-pri" onclick="goStep(4)">Review <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 4: REVIEW + SUBMIT -->
+    <div class="panel" id="panel-4">
+      <div class="sec-title">Review your ticket</div>
+      <div class="sec-sub">Check everything before submitting. It goes straight to the unit head on Slack.</div>
+      <div id="review-content" style="background:#f8fbff;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:4px"></div>
+      <div class="slack-note"><i class="ti ti-brand-slack"></i><span><b id="review-head">The unit head</b> will receive this ticket on Slack instantly and can act on it right away.</span></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(3)"><i class="ti ti-arrow-left"></i> Back</button>
+        <button class="btn btn-pri" id="submit-btn" onclick="submitTicket()"><i class="ti ti-send"></i> Submit ticket</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="panel" id="panel-success">
+      <div class="success">
+        <div class="success-ico" id="success-ico" style="background:var(--green-lt);color:var(--green)"><i class="ti ti-check"></i></div>
+        <div class="success-title">Ticket raised successfully!</div>
+        <div class="success-sub" id="success-sub">Your ticket has been sent to the unit head on Slack. You will be updated at each step.</div>
+        <div class="ticket-ref" id="success-ref">SVA-2026-0000</div>
+        <div class="next-card">
+          <div class="next-title">What happens next</div>
+          <div class="next-step"><i class="ti ti-circle-check"></i><span><b id="success-head">Unit head</b> reviews on Slack</span></div>
+          <div class="next-step"><i class="ti ti-circle-check"></i><span>Stock checked automatically at all branches</span></div>
+          <div class="next-step"><i class="ti ti-circle-check"></i><span>GM decides buy or move from another location</span></div>
+          <div class="next-step"><i class="ti ti-circle-check"></i><span>You get notified at each step</span></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-pri" onclick="resetForm()"><i class="ti ti-plus"></i> Raise another ticket</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Prabh Aasra · Internal use only · Padiala · Hospital · Jhanjeri · Raikot</div>
+</div>
+
+<script>
+// ── CONFIG ──
+const SUBMIT_WEBHOOK_COMPLAINT   = ''; // paste n8n complaint webhook URL
+const SUBMIT_WEBHOOK_REQUIREMENT = ''; // paste n8n requirement webhook URL
+const AUTO_CLOSE_DELAY = 4000; // ms before window closes after success (set 0 to disable)
+
+// ── UNIT HEADS ──
+const UNIT_HEADS = {
+  'Civil':        { name:'Harpreet Kaur',   av:'HK' },
+  'IT':           { name:'Rajan Mehta',     av:'RM' },
+  'Electrical':   { name:'Sukhdev Singh',   av:'SS' },
+  'Plumbing':     { name:'Manjit Kumar',    av:'MK' },
+  'Housekeeping': { name:'Gurpreet Devi',   av:'GD' },
+  'Record':       { name:'Anil Sharma',     av:'AS' },
+  'General':      { name:'Baljinder Singh', av:'BS' },
+};
+
+// ── UNITS FOR ITEMS ──
+const UNITS = ['Nos','Pcs','Mtrs','Kg','Ltr','Box','Set','Roll','Bag','Pair','Sheet','Bundle','Feet','Inches'];
+
+// ── LOCATIONS ──
+const LOC = {
+  Padiala:  { 'Building A':{'Ground':['Main hall','Reception','Store'],'Floor 1':['Ward 2','Ward 3','Admin']},'Building B':{'Ground':['Store','Records'],'Floor 1':['Staff quarters']} },
+  Hospital: { 'Building A':{'Ground':['OPD reception','Ward 1','Store'],'Floor 1':['Ward 4','ICU']},'Building B':{'Ground':['Lab','Pharmacy'],'Floor 1':['Server room B','Ward 5','Ward 6']},'Admin block':{'Ground':['Accounts','HR office','Conference room']} },
+  Jhanjeri: { 'Building A':{'Ground':['Reception','Admin','Store'],'Floor 1':['Residence 1','Residence 2']} },
+  Raikot:   { 'Building A':{'Ground':['Main hall','Store','Reception'],'Floor 1':['Office','Conference']} }
+};
+
+let state = { type:'', urgency:'' };
+let itemRows = [];
+let itemCounter = 0;
+
+const urgLabels = {
+  emergency:'Emergency', urgent:'Urgent (1–4h)',
+  '24h':'24 hours', '48h':'2 days', '1week':'1 week',
+  '1month':'1 month', '3month':'3 months'
+};
+
+// ── TYPE SELECTION ──
+function selectType(t) {
+  state.type = t;
+  state.urgency = '';
+  document.getElementById('type-complaint').className  = 'type-card' + (t==='complaint' ? ' sel-complaint' : '');
+  document.getElementById('type-requirement').className = 'type-card' + (t==='requirement' ? ' sel-req' : '');
+  document.getElementById('next-1').disabled = false;
+
+  const isC = t === 'complaint';
+  document.getElementById('step2-title').textContent = isC ? 'Tell us what is wrong' : 'Tell us what you need';
+  document.getElementById('step2-sub').textContent   = isC ? 'Describe the issue so the team can act fast.' : 'Describe and list all items you need clearly.';
+  document.getElementById('summary-lbl').innerHTML   = (isC ? 'What is the problem?' : 'Requirement summary') + ' <span class="req">*</span>';
+  document.getElementById('summary').placeholder     = isC ? 'e.g. AC not working in Ward 4' : 'e.g. Office furniture for new admin room';
+
+  // Show/hide items table
+  document.getElementById('items-section').style.display = isC ? 'none' : 'block';
+  if (!isC && itemRows.length === 0) addItemRow(); // start with one row
+
+  // Show correct urgency set
+  document.getElementById('urg-complaint').style.display   = isC ? 'grid' : 'none';
+  document.getElementById('urg-requirement').style.display = isC ? 'none' : 'grid';
+
+  // Reset urgency highlight
+  clearUrgencyHighlight();
+}
+
+// ── URGENCY ──
+function clearUrgencyHighlight() {
+  const allIds = ['emergency','urgent','24h','48h','1week-c','req-urg-24h','req-urg-1week','req-urg-1month','req-urg-3month'];
+  allIds.forEach(id => {
+    const el = document.getElementById('urg-' + id) || document.getElementById(id);
+    if (el) el.className = 'urg';
+  });
+}
+
+function selectUrgency(u) {
+  state.urgency = u;
+  clearUrgencyHighlight();
+  // Complaint urgency IDs
+  const cMap = { emergency:'urg-emergency', urgent:'urg-urgent', '24h':'urg-24h', '48h':'urg-48h', '1week':'urg-1week-c' };
+  // Requirement urgency IDs
+  const rMap = { '24h':'req-urg-24h', '1week':'req-urg-1week', '1month':'req-urg-1month', '3month':'req-urg-3month' };
+  const map = state.type === 'complaint' ? cMap : rMap;
+  const el = document.getElementById(map[u]);
+  if (el) el.className = 'urg' + (u === 'emergency' ? ' urg-emergency' : ' urg-sel');
+}
+
+// ── ITEMS TABLE ──
+function addItemRow() {
+  itemCounter++;
+  const id = itemCounter;
+  itemRows.push(id);
+  const unitOptions = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
+  const row = document.createElement('div');
+  row.className = 'item-row';
+  row.id = 'item-row-' + id;
+  row.innerHTML = `
+    <div class="item-sr">${itemRows.length}</div>
+    <div><input type="text" id="item-name-${id}" placeholder="Item name" /></div>
+    <div><input type="number" id="item-qty-${id}" placeholder="Qty" min="1" /></div>
+    <div><select id="item-unit-${id}"><option value="">Unit</option>${unitOptions}</select></div>
+    <div><input type="number" id="item-price-${id}" placeholder="Optional" class="optional" min="0" /></div>
+    <div><button class="item-del" onclick="removeItemRow(${id})" title="Remove"><i class="ti ti-trash"></i></button></div>
+  `;
+  document.getElementById('items-body').appendChild(row);
+}
+
+function removeItemRow(id) {
+  if (itemRows.length <= 1) { alert('At least one item is required.'); return; }
+  itemRows = itemRows.filter(r => r !== id);
+  const row = document.getElementById('item-row-' + id);
+  if (row) row.remove();
+  renumberItems();
+}
+
+function renumberItems() {
+  itemRows.forEach((id, idx) => {
+    const sr = document.querySelector('#item-row-' + id + ' .item-sr');
+    if (sr) sr.textContent = idx + 1;
+  });
+}
+
+function getItems() {
+  return itemRows.map((id, idx) => ({
+    sr: idx + 1,
+    name:  (document.getElementById('item-name-' + id)?.value || '').trim(),
+    qty:   (document.getElementById('item-qty-' + id)?.value || '').trim(),
+    unit:  (document.getElementById('item-unit-' + id)?.value || '').trim(),
+    price: (document.getElementById('item-price-' + id)?.value || '').trim(),
+  }));
+}
+
+function validateItems() {
+  const items = getItems();
+  if (items.length === 0) { alert('Please add at least one item.'); return false; }
+  for (const it of items) {
+    if (!it.name) { alert('Please enter item name for all rows.'); return false; }
+    if (!it.qty)  { alert('Please enter quantity for all items.'); return false; }
+    if (!it.unit) { alert('Please select a unit for all items.'); return false; }
+  }
+  return true;
+}
+
+// ── LOCATION CASCADE ──
+function updateBuilding() {
+  const br = v('branch'); const sel = document.getElementById('building');
+  sel.innerHTML = '<option value="">Select building…</option>';
+  if (br && LOC[br]) Object.keys(LOC[br]).forEach(b => sel.add(new Option(b,b)));
+  document.getElementById('floor').innerHTML = '<option value="">Select building first…</option>';
+  document.getElementById('room').innerHTML  = '<option value="">Select floor first…</option>';
+}
+function updateFloor() {
+  const br=v('branch'),bl=v('building'); const sel=document.getElementById('floor');
+  sel.innerHTML = '<option value="">Select floor…</option>';
+  if (br&&bl&&LOC[br]&&LOC[br][bl]) Object.keys(LOC[br][bl]).forEach(f => sel.add(new Option(f,f)));
+  document.getElementById('room').innerHTML = '<option value="">Select floor first…</option>';
+}
+function updateRoom() {
+  const br=v('branch'),bl=v('building'),fl=v('floor'); const sel=document.getElementById('room');
+  sel.innerHTML = '<option value="">Select room…</option>';
+  if (br&&bl&&fl&&LOC[br]&&LOC[br][bl]&&LOC[br][bl][fl]) LOC[br][bl][fl].forEach(r => sel.add(new Option(r,r)));
+}
+
+// ── UNIT HEAD ──
+function updateUnitHead() {
+  const dept = v('department'); const card = document.getElementById('head-card');
+  if (dept && UNIT_HEADS[dept]) {
+    const h = UNIT_HEADS[dept];
+    document.getElementById('head-av').textContent   = h.av;
+    document.getElementById('head-name').textContent = h.name;
+    document.getElementById('head-role').innerHTML   = '<i class="ti ti-user-check" style="font-size:13px"></i> ' + dept + ' unit head';
+    card.style.display = 'flex';
+  } else { card.style.display = 'none'; }
+}
+
+// ── NAVIGATION ──
+function goStep(n) {
+  if (n === 3) {
+    if (!v('emp-name'))    { alert('Please enter your name.'); return; }
+    if (!v('summary'))     { alert('Please enter a summary.'); return; }
+    if (!v('description')) { alert('Please add a description.'); return; }
+    if (!state.urgency)    { alert('Please choose how urgent this is.'); return; }
+    if (state.type === 'requirement' && !validateItems()) return;
+  }
+  if (n === 4) {
+    if (!v('branch'))     { alert('Please select a branch.'); return; }
+    if (!v('building'))   { alert('Please select a building.'); return; }
+    if (!v('department')) { alert('Please select your department.'); return; }
+    buildReview();
+  }
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + n).classList.add('active');
+  updateProgress(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(n) {
+  for (let i=1; i<=4; i++) {
+    const dot  = document.getElementById('dot-' + i);
+    const lbl  = document.getElementById('lbl-' + i);
+    const line = document.getElementById('line-' + i);
+    if (!dot || !lbl) continue;
+    dot.className = 'step-dot ' + (i<n ? 'done' : i===n ? 'active' : 'wait');
+    dot.innerHTML = i<n ? '<i class="ti ti-check"></i>' : String(i);
+    lbl.className = 'step-lbl' + (i===n ? ' active' : '');
+    if (line) line.className = 'step-line' + (i<n ? ' done' : '');
+  }
+}
+
+// ── REVIEW ──
+function buildReview() {
+  const dept = v('department');
+  const h = UNIT_HEADS[dept];
+  const loc = [v('branch'),v('building'),v('floor'),v('room')].filter(Boolean).join(' · ');
+  const typeLabel = state.type === 'complaint' ? '🔴 Complaint' : '🔵 New requirement';
+
+  const rows = [
+    ['Type', typeLabel],
+    ['Raised by', v('emp-name')],
+    ['Summary', v('summary')],
+    ['Urgency', urgLabels[state.urgency] || state.urgency],
+    ['Location', loc],
+    ['Department', dept],
+    ['Unit head', h ? h.name : '—'],
+  ];
+
+  let html = rows.map(([k,val]) =>
+    `<div class="review-row"><span class="review-k">${k}</span><span class="review-v">${val||'—'}</span></div>`
+  ).join('');
+
+  html += `<div style="padding:10px 0 2px;font-size:12.5px;color:var(--mut2)">${v('description')}</div>`;
+
+  // Items table for requirement
+  if (state.type === 'requirement') {
+    const items = getItems();
+    html += `<div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px">Items (${items.length})</div>`;
+    html += `<table class="review-items-table"><thead><tr><th>Sr.</th><th>Item</th><th>Qty</th><th>Unit</th><th>Approx price</th></tr></thead><tbody>`;
+    items.forEach(it => {
+      html += `<tr><td>${it.sr}</td><td>${it.name}</td><td>${it.qty}</td><td>${it.unit}</td><td>${it.price ? '₹' + it.price : '—'}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+
+  document.getElementById('review-content').innerHTML = html;
+  const rh = document.getElementById('review-head');
+  if (rh) rh.textContent = h ? h.name + ' (' + dept + ' unit head)' : 'The unit head';
+}
+
+// ── SUBMIT ──
+function submitTicket() {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader"></i> Submitting…';
+
+  const dept = v('department');
+  const h = UNIT_HEADS[dept];
+  const payload = {
+    type: state.type,
+    raised_by: v('emp-name'),
+    summary: v('summary'),
+    description: v('description'),
+    urgency: state.urgency,
+    department: dept,
+    unit_head: h ? h.name : '',
+    branch: v('branch'),
+    building: v('building'),
+    floor: v('floor'),
+    room: v('room'),
+  };
+
+  if (state.type === 'requirement') {
+    payload.items = getItems();
+  }
+
+  const webhook = state.type === 'complaint' ? SUBMIT_WEBHOOK_COMPLAINT : SUBMIT_WEBHOOK_REQUIREMENT;
+  if (webhook) {
+    fetch(webhook, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
+      .catch(e => console.warn('Webhook error:', e));
+  }
+
+  setTimeout(() => {
+    try {
+      const prefix = state.type === 'complaint' ? 'CMP' : 'REQ';
+      const ref = prefix + '-2026-' + String(Math.floor(Math.random()*9000)+1000);
+      document.getElementById('success-ref').textContent  = ref;
+      document.getElementById('success-head').textContent = h ? h.name : 'Unit head';
+      document.getElementById('success-sub').textContent  =
+        'Your ticket ' + ref + ' has been sent to ' + (h ? h.name : 'the unit head') + ' on Slack.';
+
+      if (state.type === 'complaint') {
+        document.getElementById('success-ico').style.cssText =
+          'width:72px;height:72px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:16px;background:var(--pink-lt);color:var(--pink)';
+      } else {
+        document.getElementById('success-ico').style.cssText =
+          'width:72px;height:72px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:16px;background:var(--green-lt);color:var(--green)';
+      }
+
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-success').classList.add('active');
+      document.getElementById('steps').style.display = 'none';
+      window.scrollTo({top:0,behavior:'smooth'});
+
+      // Auto-close after delay if opened via Slack link
+      if (AUTO_CLOSE_DELAY > 0) {
+        setTimeout(() => {
+          try { window.close(); } catch(e) {}
+          // If window.close() is blocked (not opened by script), show a message
+          document.getElementById('success-sub').textContent += ' This window will close automatically — you can also close it manually.';
+        }, AUTO_CLOSE_DELAY);
+      }
+    } catch(e) {
+      console.error(e);
+      alert('Ticket submitted successfully!');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ti ti-send"></i> Submit ticket';
+    }
+  }, 700);
+}
+
+// ── RESET ──
+function resetForm() {
+  state = { type:'', urgency:'' };
+  itemRows = []; itemCounter = 0;
+  ['emp-name','summary','description'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  ['branch','building','floor','room','department'].forEach(id => { const el=document.getElementById(id); if(el) el.selectedIndex=0; });
+  clearUrgencyHighlight();
+  document.getElementById('items-body').innerHTML = '';
+  document.getElementById('type-complaint').className  = 'type-card';
+  document.getElementById('type-requirement').className = 'type-card';
+  document.getElementById('next-1').disabled = true;
+  document.getElementById('head-card').style.display = 'none';
+  document.getElementById('steps').style.display = 'flex';
+  document.getElementById('items-section').style.display = 'none';
+  document.getElementById('urg-complaint').style.display = 'grid';
+  document.getElementById('urg-requirement').style.display = 'none';
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-1').classList.add('active');
+  updateProgress(1);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── HELPER ──
+function v(id) { const el=document.getElementById(id); return el ? el.value.trim() : ''; }
+</script>
+</body>
+</html>
